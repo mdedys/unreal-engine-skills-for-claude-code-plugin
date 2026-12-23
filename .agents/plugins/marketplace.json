@@ -1,0 +1,20 @@
+{
+  "name": "unreal-engine-skills",
+  "interface": {
+    "displayName": "Unreal Engine Skills"
+  },
+  "plugins": [
+    {
+      "name": "unreal-engine-skills-for-claude-code",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

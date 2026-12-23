@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unreal Agent Skill"
+  short_description: "Create or review an Unreal Engine Agent Skill"
+  default_prompt: "Use $unreal-skill to draft a new Agent Skill for this project."

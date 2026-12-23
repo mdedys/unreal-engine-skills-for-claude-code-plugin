@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Toolset"
+  short_description: "Author or extend an Unreal Engine toolset"
+  default_prompt: "Use $create-toolset to add a new tool to an existing toolset."

@@ -5,7 +5,7 @@ Read this for first-time MCP configuration or optional proxy installation. Steps
 The goal is three things:
 1. Enable the `ModelContextProtocol` and `AllToolsets` plugins in the project.
 2. Make the editor auto-start the MCP server on launch.
-3. Generate the `.mcp.json` Claude Code reads to connect.
+3. Generate the client config: `.mcp.json` for Claude Code, or `.codex/config.toml` for Codex (CLI, IDE extension, or the ChatGPT desktop app).
 
 Walk the user through them in order. Do not skip the user's `.uproject` edit silently. Confirm the file path first.
 
@@ -80,6 +80,17 @@ The destination depends on the build kind:
 
 Adjust the URL if the port or path was overridden in step 2.
 
+**For Codex**, run `ModelContextProtocol.GenerateClientConfig Codex`. It writes `.codex/config.toml` to the same location as `.mcp.json` above. Codex reads a project's `.codex/config.toml` only after the user trusts the project. To hand-write it:
+
+```toml
+[mcp_servers.unreal-mcp]
+url = "http://127.0.0.1:8000/mcp"
+```
+
+Or add the server to the user's `~/.codex/config.toml` for every project with `codex mcp add unreal-mcp --url http://127.0.0.1:8000/mcp`. Prefer the project file when several editors run at once (step 5).
+
+ChatGPT on the web and on mobile can't reach `127.0.0.1`. Live editor work needs Codex on the machine that runs the editor.
+
 ## 4. Optional: install the proxy
 
 Use this option if you want the client session to survive editor shutdown and startup. The editor must still run for live tool calls.
@@ -112,6 +123,8 @@ macOS:
 For Linux, use `Bin/Linux` or `Bin/LinuxArm64` instead of `Bin/Mac`.
 An explicit `--mcp-json` path also supports projects outside the engine directory tree.
 
+The installer edits `.mcp.json` only. For Codex, check the engine's `Extras/Proxy/README.md` for how your build configures `.codex/config.toml`; if it doesn't cover Codex, keep the direct HTTP entry.
+
 The installer replaces the HTTP entry with a STDIO `unreal-mcp-proxy` entry. It keeps the original entry under `_upstreamEntry`. Configure one Unreal connection, not both the proxy and a duplicate direct HTTP connection.
 
 Restart the MCP client once after installation so it loads the changed configuration. Later editor shutdowns do not require stopping the proxy. If an editor integration automatically replaces `.mcp.json`, disable that integration's automatic client-configuration writes.
@@ -126,8 +139,8 @@ Every editor serves MCP on `ServerPortNumber`, 8000 by default. A second editor 
 
 1. Pick one port per workspace (for example 8100, 8101, ...) and keep it. Don't rely on the editor moving to the next free port: a client keeps talking to whatever answers on its configured port.
 2. Set `ServerPortNumber` in that project's `EditorPerProjectUserSettings.ini` (step 2), or pass `-ModelContextProtocolPort=<port>` at launch.
-3. Point that workspace's `.mcp.json` at the same port (step 3) and install the proxy into it (step 4), so each client session follows its own editor across restarts.
-4. Start each client session from its own workspace, so it loads that workspace's `.mcp.json`.
+3. Point that workspace's `.mcp.json` or `.codex/config.toml` at the same port (step 3) and install the proxy into it (step 4), so each client session follows its own editor across restarts.
+4. Start each client session from its own workspace, so it loads that workspace's config.
 
 To check which editor answered, see **Identify the editor** in `operations.md`.
 
@@ -137,7 +150,7 @@ After the editor is running with the plugin enabled and auto-start on:
 
 - The Output Log shows MCP server startup messages.
 - `list_toolsets` (one of the three tool-search meta-tools) returns successfully.
-- `/mcp` in Claude Code lists `unreal-mcp`, or `unreal-mcp-proxy` when installed, as connected.
+- `/mcp` in Claude Code or Codex lists `unreal-mcp`, or `unreal-mcp-proxy` when installed, as connected.
 
 A connected proxy or visible cached tools do not prove that Unreal is reachable. Confirm with a successful read-only Unreal tool call.
 

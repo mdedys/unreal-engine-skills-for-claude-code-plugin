@@ -3,6 +3,20 @@
 # inside an Unreal Engine project. Walks upward from $PWD so sessions started
 # in subdirectories (Source/, Content/, Plugins/, ...) are still detected.
 # Opt-in debug logging: set CLAUDE_UE_HOOK_DEBUG to any non-empty value.
+# Pass `--client codex` from Codex so the MCP setup hint names Codex's config.
+
+client="claude"
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --client)
+      client="${2:-claude}"
+      shift 2 || shift
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
 
 debug() {
   if [ -n "$CLAUDE_UE_HOOK_DEBUG" ]; then
@@ -58,9 +72,18 @@ for candidate in "$project_root"/*.uproject; do
 done
 
 mcp_config_present="false"
-[ -f "$project_root/.mcp.json" ] && mcp_config_present="true"
+if [ "$client" = "codex" ]; then
+  for candidate in "$project_root/.codex/config.toml" "${CODEX_HOME:-$HOME/.codex}/config.toml"; do
+    if [ -f "$candidate" ] && grep -q 'unreal-mcp' "$candidate" 2>/dev/null; then
+      mcp_config_present="true"
+      break
+    fi
+  done
+else
+  [ -f "$project_root/.mcp.json" ] && mcp_config_present="true"
+fi
 
-debug "project root: $project_root (type=$project_type, uproject=$uproject_filename, mcp_json=$mcp_config_present)"
+debug "project root: $project_root (client=$client, type=$project_type, uproject=$uproject_filename, mcp_config=$mcp_config_present)"
 
 # Build the injected context. Keep it short; append only signals we actually detected.
 context="This working directory is an Unreal Engine project."
@@ -71,7 +94,13 @@ elif [ -n "$uproject_filename" ]; then
 fi
 context="$context Prefer Unreal Engine conventions (C++/UObject patterns, Slate, UHT reflection) when suggesting code."
 context="$context Use the \`unreal-mcp\` skill for tasks that involve driving the Unreal Editor via MCP."
-if [ "$mcp_config_present" = "true" ]; then
+if [ "$client" = "codex" ]; then
+  if [ "$mcp_config_present" = "true" ]; then
+    context="$context An \`unreal-mcp\` server is already configured in a Codex \`config.toml\`."
+  else
+    context="$context No \`unreal-mcp\` server is configured for Codex yet. Run \`ModelContextProtocol.GenerateClientConfig Codex\` in the editor console to write \`.codex/config.toml\`, or run \`codex mcp add unreal-mcp --url http://127.0.0.1:8000/mcp\`."
+  fi
+elif [ "$mcp_config_present" = "true" ]; then
   context="$context An \`.mcp.json\` is already present at the project root."
 else
   context="$context No \`.mcp.json\` is present at the project root yet. Run \`ModelContextProtocol.GenerateClientConfig ClaudeCode\` in the editor console to generate one."

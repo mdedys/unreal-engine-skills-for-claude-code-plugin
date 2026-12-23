@@ -1,0 +1,26 @@
+{
+  "name": "unreal-engine-skills-for-claude-code",
+  "version": "3.2.0",
+  "description": "Control Unreal Editor directly from Codex and the ChatGPT desktop app via MCP. Hundreds of tools exposed via Unreal's ToolsetRegistry across 30+ toolsets: actors, blueprints, materials, Niagara, Control Rigs, Sequencer, State Trees, widgets, Gameplay Ability System, automation testing, and more.",
+  "author": {
+    "name": "Thomas Mansencal",
+    "email": "thomas.mansencal@epicgames.com"
+  },
+  "license": "MIT",
+  "keywords": ["unreal-engine", "unreal-editor", "mcp", "game-development"],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "Unreal Engine Skills",
+    "shortDescription": "Drive a running Unreal Editor through its MCP server",
+    "longDescription": "Skills for working inside a live Unreal Editor through the ModelContextProtocol plugin: discover and call editor toolsets (actors, Blueprints, materials, Niagara, Sequencer, Control Rigs, GAS, automation tests, Live Coding), author new toolsets, and write Agent Skills. Needs Unreal Editor running on the same machine with the ModelContextProtocol and AllToolsets plugins enabled.",
+    "developerName": "Thomas Mansencal",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "List all actors in the current Unreal level",
+      "Create a Blueprint actor with a rotating static mesh",
+      "Add a new tool to an existing Unreal toolset"
+    ]
+  }
+}
